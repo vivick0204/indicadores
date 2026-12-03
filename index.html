@@ -258,13 +258,6 @@ button.vis:hover{background:hsl(var(--h) 60% 45% / .25)}
 <div class="legend" id="legend"></div>
 </section>
 
-<section><h2>O que os números mostram</h2><div class="find" id="find"></div></section>
-
-<section>
-<div><h2>Onde a conversão cai</h2><p class="sub">Conversão = aprovados ÷ (aprovados + não aprovados + cancelados). Orçamentos aguardando ficam fora da conta. O número ao lado do nome é a quantidade de orçamentos.</p></div>
-<div class="cuts" id="cuts"></div>
-</section>
-
 <section id="secClientes">
 <div><h2>Clientes</h2><p class="sub">Cada CNPJ é um cliente. Clique numa linha para ver os orçamentos e o rastreio de cada um. Clique no cabeçalho para ordenar. <span id="dicaEdicao"></span></p></div>
 <div class="tools"><input type="search" id="q" placeholder="Buscar cliente, CNPJ ou nº da OS" aria-label="Buscar cliente, CNPJ ou número da OS"></div>
@@ -372,6 +365,11 @@ button.vis:hover{background:hsl(var(--h) 60% 45% / .25)}
     <p class="sub">Abas Contratos, Emissão de NFs e Agendamentos e gastos.</p>
     <div id="indCon"></div>
   </section>
+<section>
+<div><h2 id="convTit">Onde a conversão cai</h2><p class="sub">Conversão = aprovados ÷ (aprovados + não aprovados + cancelados). Orçamentos aguardando ficam fora da conta. O número ao lado do nome é a quantidade de orçamentos.</p></div>
+<div class="cuts" id="cuts"></div>
+</section>
+<section><h2>O que os números mostram</h2><div class="find" id="find"></div></section>
 </div>
 </div>
 </div>
@@ -1170,7 +1168,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && R)
 
 /* ---------- desenho ---------- */
 const COR = { Aprovado: '--ok', Recuperado: '--rec', Duplicado: '--dup', 'Verificar contrato': '--vc', Perdido: '--lost', Cancelado: '--canc', 'Em aberto': '--open' };
-const PERFIS = ['Todos', 'Nunca fechou – 3 ou mais orçamentos', 'Nunca fechou – 2 orçamentos', 'Baixa conversão (<34%)', 'Orçou 1 vez e não fechou', 'Só orçamentos em aberto', 'Conversão parcial', 'Fecha quase sempre (≥80%)', 'Cliente com contrato'];
+const COM_APROV = 'Com orçamento aprovado';
+const PERFIS = ['Todos', 'Nunca fechou – 3 ou mais orçamentos', 'Nunca fechou – 2 orçamentos', 'Baixa conversão (<34%)', 'Orçou 1 vez e não fechou', 'Só orçamentos em aberto', 'Conversão parcial', 'Fecha quase sempre (≥80%)', 'Cliente com contrato', COM_APROV];
 const COLS = [['nome', 'Cliente'], ['n', 'Orç.'], ['v', 'Orçado'], ['na', 'Aprov.'], ['va', 'Valor aprovado'], ['nn', 'Não aprov.'], ['nc', 'Canc.'], ['ng', 'Aguard.'], ['vg', 'Valor aguardando'], ['vp', 'Perdido'], ['vr', 'Recuperado'], ['conv', 'Conversão']];
 
 function pintar() {
@@ -1185,24 +1184,6 @@ function pintar() {
   $('#band').innerHTML = G.map(g => `<div title="${g[0]}: ${brl0(g[2].v)}" style="background:var(${g[1]});flex:${g[2].v}"></div>`).join('');
   $('#legend').innerHTML = G.map(g => `<div><i style="background:var(${g[1]})"></i><span>${g[0]}<br><em>${g[3]}</em></span><span class="num" style="text-align:right;flex:none">${brl0(g[2].v)}<br><em>${g[2].n} orç. · ${pct(g[2].v / tot)}</em></span></div>`).join('');
 
-  // Achados: todos calculados a partir dos dados lidos agora
-  const pf = k => S.perfis[k] || { n: 0, vp: 0 }, once = pf('Orçou 1 vez e não fechou'), n3 = pf('Nunca fechou – 3 ou mais orçamentos'), n2 = pf('Nunca fechou – 2 orçamentos');
-  const cv = (c, k) => { const x = R.cortes[c].find(i => i.k === k); return x ? pct(x.conv) : '–'; };
-  const fx = R.cortes.faixa, f1 = fx[0], fN = fx[fx.length - 1];
-  const integ = R.Q.filter(q => q.rastreio.startsWith('Integrou') && q.status !== 'APROVADO');
-  $('#find').innerHTML = [
-    ['A perda está concentrada em orçamentos grandes', `Dos ${brl0(S.perd.v)} perdidos, <b>${brl0(S.perdGrandes.v)} vêm de ${S.perdGrandes.n} orçamentos a partir de R$ 3 mil</b>, e os 10 maiores somam ${brl0(S.top10Perd)}.` + (f1 && fN ? ` Conversão de ${pct(fN.conv)} na faixa "${fN.k.toLowerCase()}" e de ${pct(f1.conv)} na faixa "${f1.k.toLowerCase()}".` : '')],
-    ['Quem pede uma vez e some', `<b>${once.n} clientes pediram um único orçamento e não fecharam: ${brl0(once.vp)}</b>, ${pct(S.perd.v ? once.vp / S.perd.v : 0)} de tudo que foi perdido. Os ${n3.n + n2.n} clientes que pediram 2 ou mais vezes e nunca fecharam somam ${brl0(n3.vp + n2.vp)}.`],
-    ['Orçamentos parados em "aguardando"', `${S.aguard.n} orçamentos estão aguardando (${brl0(S.aguard.v)}); <b>${S.frio.n} deles há mais de ${D} dias (${brl0(S.frio.v)})</b>.` + (S.medDias != null ? ` Quem aprova, aprova rápido: metade em até ${Math.round(S.medDias)} dias e 75% em até ${Math.round(S.p75Dias)}. Os parados além disso são provavelmente perda ainda não baixada.` : '')],
-    ['Origem e canal', `Orçamentos de aviso de vencimento fecham <b>${cv('origem', 'Aviso de vencimento')}</b> das vezes; os solicitados pelo cliente, <b>${cv('origem', 'Solicitado pelo cliente')}</b>. Pelo WhatsApp a conversão é de ${cv('envio', 'WhatsApp')}, por e-mail ${cv('envio', 'E-mail')}.`],
-    ['Parte do "não aprovado" não foi perda', `${S.rec.n} orçamentos (${brl0(S.rec.v)}) têm sinal de que o serviço saiu por outra OS ou contrato, ${S.recSemelhante.n} deles por valor apenas semelhante. ${S.dup.n} (${brl0(S.dup.v)}) são o mesmo orçamento enviado de novo.` + (integ.length ? ` Com valor idêntico a contrato e status ainda não aprovado: OS ${integ.map(q => esc(q.os)).join(', ')}.` : '')],
-    ['Aprovado nem sempre fecha pelo valor orçado', `<b>${S.difMenor.n} OS aprovadas estão na aba Aprovados por menos que o orçado</b>, uma diferença de ${brl0(-S.difMenor.v)}. ${S.difMaior.n} fecharam acima (${brl0(S.difMaior.v)}). A lista está em Conferências.`]
-  ].map(f => `<article><h3>${f[0]}</h3><p>${f[1]}</p></article>`).join('');
-
-  const CT = [['origem', 'Origem do orçamento'], ['envio', 'Canal de envio'], ['faixa', 'Faixa de valor'], ['filial', 'Filial'], ['resp', 'Responsável'], ['mes', 'Mês de criação']];
-  $('#cuts').innerHTML = CT.map(([k, t]) => { let a = R.cortes[k].filter(c => c.n > 1); if (k !== 'faixa' && k !== 'mes') a = a.slice().sort((x, y) => (y.conv == null ? -1 : y.conv) - (x.conv == null ? -1 : x.conv));
-    return `<div class="cut"><h3>${t}</h3>${a.map(c => `<div class="row"><span class="lab" title="${esc(c.k)}">${esc(k === 'mes' ? c.k.slice(5) + '/' + c.k.slice(0, 4) : c.k)} <small>${c.n}</small></span><div class="bar"><div style="width:${(c.conv || 0) * 100}%"></div></div><span class="num">${pct(c.conv)}</span></div>`).join('')}${k === 'mes' ? '<p class="muted" style="font-size:12px;margin:6px 0 0">Meses recentes parecem converter mais enquanto os não aprovados ainda estão como aguardando.</p>' : ''}</div>`; }).join('');
-
   $('#dicaEdicao').textContent = P.podeEditar ? 'Use "Editar" na linha do orçamento para alterar valor, status, data de aprovação ou observação direto na planilha.' : '';
   chips(); tabela(); grupos();
   $('#sDif').textContent = 'Orçado × fechado: ' + R.dif.length + ' OS aprovadas com valor diferente na aba Aprovados';
@@ -1214,11 +1195,15 @@ function pintar() {
   $('#criterios').innerHTML = `<b>Recuperado:</b> há outra OS aprovada do mesmo CNPJ com valor igual (até ${brl2(CFG.TOL_IGUAL_REAIS)} de diferença) ou semelhante (até ${pct(CFG.TOL_SEMELHANTE)}, só a partir de ${brl0(CFG.MIN_SEMELHANTE)}, uma OS aprovada para cada orçamento), ou o valor é idêntico a um contrato da aba Contratos. <b>Duplicado:</b> aviso reenviado ou mesmo cliente e mesmo valor em outro orçamento não aprovado; a oportunidade conta uma vez. <b>Verificar contrato:</b> o cliente tem contrato, mas nenhuma OS aprovada bate com o valor. <b>Perdido:</b> nenhuma aprovação equivalente encontrada. Correspondência por valor semelhante é indício, não prova: confira a OS relacionada antes de dar baixa.`;
 }
 
-function chips() { $('#chips').innerHTML = PERFIS.map(p => `<button aria-pressed="${st.p === p}" data-p="${esc(p)}">${esc(p)}${p !== 'Todos' && R.S.perfis[p] ? ' · ' + R.S.perfis[p].n : ''}</button>`).join(''); }
+function chips() {
+  const nAprov = R.C.filter(c => c.na > 0).length;
+  $('#chips').innerHTML = PERFIS.map(p => { const n = p === COM_APROV ? nAprov : (p !== 'Todos' && R.S.perfis[p] ? R.S.perfis[p].n : 0);
+    return `<button aria-pressed="${st.p === p}" data-p="${esc(p)}"${p === COM_APROV ? ' title="Clientes com pelo menos um orçamento aprovado"' : ''}>${esc(p)}${n ? ' · ' + n : ''}</button>`; }).join('');
+}
 
 function tabela() {
   const q = st.q.toLowerCase().trim(), dig = q.replace(/\D/g, '');
-  const a = R.C.filter(c => (st.p === 'Todos' || c.perfil === st.p) && (!q || c.nome.toLowerCase().includes(q) || (dig.length >= 3 && c.cnpj.includes(dig)) || (dig.length >= 4 && R.porCk.get(c.id).some(o => o.os.includes(dig)))));
+  const a = R.C.filter(c => (st.p === 'Todos' || (st.p === COM_APROV ? c.na > 0 : c.perfil === st.p)) && (!q || c.nome.toLowerCase().includes(q) || (dig.length >= 3 && c.cnpj.includes(dig)) || (dig.length >= 4 && R.porCk.get(c.id).some(o => o.os.includes(dig)))));
   a.sort((x, y) => { const A = x[st.k], B = y[st.k]; return (typeof A === 'string' ? A.localeCompare(B) : ((A == null ? -1 : A) - (B == null ? -1 : B))) * st.dir; });
   const sm = k => a.reduce((s, c) => s + c[k], 0);
   $('#count').textContent = a.length + ' clientes · ' + brl0(sm('v')) + ' orçados · ' + brl0(sm('va')) + ' aprovados · ' + brl0(sm('vp')) + ' perdidos';
@@ -1364,7 +1349,29 @@ function colunasHtml({ titulo, sub, series, fmt, fmtEixo, rotulos, nota, destaqu
 }
 
 function pintarIndicadores() {
-  pintarIndCal(); pintarIndOrc(); pintarIndCon();
+  pintarIndCal(); pintarIndOrc(); pintarIndCon(); pintarAchados();
+}
+
+/* "Onde a conversão cai" e "O que os números mostram" (ficam no fim da seção Indicadores) */
+function pintarAchados() {
+  const S = R.S, D = CFG.DIAS_FRIO;
+  // Achados: todos calculados a partir dos dados lidos agora
+  const pf = k => S.perfis[k] || { n: 0, vp: 0 }, once = pf('Orçou 1 vez e não fechou'), n3 = pf('Nunca fechou – 3 ou mais orçamentos'), n2 = pf('Nunca fechou – 2 orçamentos');
+  const cv = (c, k) => { const x = R.cortes[c].find(i => i.k === k); return x ? pct(x.conv) : '–'; };
+  const fx = R.cortes.faixa, f1 = fx[0], fN = fx[fx.length - 1];
+  const integ = R.Q.filter(q => q.rastreio.startsWith('Integrou') && q.status !== 'APROVADO');
+  $('#find').innerHTML = [
+    ['A perda está concentrada em orçamentos grandes', `Dos ${brl0(S.perd.v)} perdidos, <b>${brl0(S.perdGrandes.v)} vêm de ${S.perdGrandes.n} orçamentos a partir de R$ 3 mil</b>, e os 10 maiores somam ${brl0(S.top10Perd)}.` + (f1 && fN ? ` Conversão de ${pct(fN.conv)} na faixa "${fN.k.toLowerCase()}" e de ${pct(f1.conv)} na faixa "${f1.k.toLowerCase()}".` : '')],
+    ['Quem pede uma vez e some', `<b>${once.n} clientes pediram um único orçamento e não fecharam: ${brl0(once.vp)}</b>, ${pct(S.perd.v ? once.vp / S.perd.v : 0)} de tudo que foi perdido. Os ${n3.n + n2.n} clientes que pediram 2 ou mais vezes e nunca fecharam somam ${brl0(n3.vp + n2.vp)}.`],
+    ['Orçamentos parados em "aguardando"', `${S.aguard.n} orçamentos estão aguardando (${brl0(S.aguard.v)}); <b>${S.frio.n} deles há mais de ${D} dias (${brl0(S.frio.v)})</b>.` + (S.medDias != null ? ` Quem aprova, aprova rápido: metade em até ${Math.round(S.medDias)} dias e 75% em até ${Math.round(S.p75Dias)}. Os parados além disso são provavelmente perda ainda não baixada.` : '')],
+    ['Origem e canal', `Orçamentos de aviso de vencimento fecham <b>${cv('origem', 'Aviso de vencimento')}</b> das vezes; os solicitados pelo cliente, <b>${cv('origem', 'Solicitado pelo cliente')}</b>. Pelo WhatsApp a conversão é de ${cv('envio', 'WhatsApp')}, por e-mail ${cv('envio', 'E-mail')}.`],
+    ['Parte do "não aprovado" não foi perda', `${S.rec.n} orçamentos (${brl0(S.rec.v)}) têm sinal de que o serviço saiu por outra OS ou contrato, ${S.recSemelhante.n} deles por valor apenas semelhante. ${S.dup.n} (${brl0(S.dup.v)}) são o mesmo orçamento enviado de novo.` + (integ.length ? ` Com valor idêntico a contrato e status ainda não aprovado: OS ${integ.map(q => esc(q.os)).join(', ')}.` : '')],
+    ['Aprovado nem sempre fecha pelo valor orçado', `<b>${S.difMenor.n} OS aprovadas estão na aba Aprovados por menos que o orçado</b>, uma diferença de ${brl0(-S.difMenor.v)}. ${S.difMaior.n} fecharam acima (${brl0(S.difMaior.v)}). A lista está em Conferências.`]
+  ].map(f => `<article><h3>${f[0]}</h3><p>${f[1]}</p></article>`).join('');
+
+  const CT = [['origem', 'Origem do orçamento'], ['envio', 'Canal de envio'], ['faixa', 'Faixa de valor'], ['filial', 'Filial'], ['mes', 'Mês de criação']];
+  $('#cuts').innerHTML = CT.map(([k, t]) => { let a = R.cortes[k].filter(c => c.n > 1); if (k !== 'faixa' && k !== 'mes') a = a.slice().sort((x, y) => (y.conv == null ? -1 : y.conv) - (x.conv == null ? -1 : x.conv));
+    return `<div class="cut"><h3>${t}</h3>${a.map(c => `<div class="row"><span class="lab" title="${esc(c.k)}">${esc(k === 'mes' ? c.k.slice(5) + '/' + c.k.slice(0, 4) : c.k)} <small>${c.n}</small></span><div class="bar"><div style="width:${(c.conv || 0) * 100}%"></div></div><span class="num">${pct(c.conv)}</span></div>`).join('')}${k === 'mes' ? '<p class="muted" style="font-size:12px;margin:6px 0 0">Meses recentes parecem converter mais enquanto os não aprovados ainda estão como aguardando.</p>' : ''}</div>`; }).join('');
 }
 
 function pintarIndCal() {
