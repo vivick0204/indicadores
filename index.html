@@ -168,7 +168,7 @@ button.vis:hover{background:hsl(var(--h) 60% 45% / .25)}
 #tagm tbody tr:hover td{background:var(--chip)}
 #tagm td.l{white-space:normal}
 .kpis.k6 .kpi b{font-size:22px;white-space:nowrap}
-#aAviso:empty,#aMsg:empty,#cAviso:empty{display:none}
+#aAviso:empty,#aMsg:empty,#cAviso:empty,#cfAviso:empty,#pdAviso:empty{display:none}
 #tagm td[data-c="eq"]{cursor:pointer}
 #tagm td[data-c="ag"]{cursor:pointer}
 #tagm tr.aberta>td{background:var(--chip)}
@@ -178,6 +178,36 @@ button.vis:hover{background:hsl(var(--h) 60% 45% / .25)}
 #tagm tr.eqrow table th{background:var(--chip);position:static;cursor:default}
 #tagm tr.eqrow table td{white-space:nowrap;cursor:default}
 #tagm tr.eqrow .crit{background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+:root{--pu-bg:#f1e1f7;--pu-bd:#a66bc0;--pd-bg:#ddf3e3;--pd-bd:#4f9f69;--pt-bg:#f9e0dc;--pt-bd:#c86a5a;--pc-bg:#dceaf6;--pc-bd:#5b8fbf;--po-bg:#eceff1;--po-bd:#8d9aa3}
+@media (prefers-color-scheme:dark){:root{--pu-bg:#3a2a42;--pu-bd:#c08ad6;--pd-bg:#203a2a;--pd-bd:#6cc08a;--pt-bg:#45261f;--pt-bd:#e08a78;--pc-bg:#1f3346;--pc-bd:#7fb1df;--po-bg:#283238;--po-bd:#8d9aa3}}
+.pleg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.pleg button{display:flex;align-items:center;gap:6px;font-size:12.5px}
+.pleg button i{width:14px;height:14px;border:1px solid;display:inline-block}
+.pleg button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:-1px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.pcard{border:1px solid;padding:9px 10px;text-align:center;font-size:13px;line-height:1.35;min-height:62px;display:flex;flex-direction:column;justify-content:center;gap:1px}
+.pcard .pn{font-size:13.5px}
+.pcard .ps{font-weight:700;text-transform:uppercase;font-size:12.5px;margin-top:2px}
+.pcard .pd{font-size:11.5px;color:var(--mut)}
+.pcard .pv{font-size:11px;color:var(--lost);font-weight:600}
+.c-uso{background:var(--pu-bg);border-color:var(--pu-bd)}.c-disp{background:var(--pd-bg);border-color:var(--pd-bd)}.c-terc{background:var(--pt-bg);border-color:var(--pt-bd)}.c-contr{background:var(--pc-bg);border-color:var(--pc-bd)}.c-outro{background:var(--po-bg);border-color:var(--po-bd)}
+#tconf tr[data-k]{cursor:pointer}
+#tconf tr.aberta>td{background:var(--chip)}
+#tconf tr.cfrow>td{background:var(--bg);padding:12px 12px 16px;white-space:normal;cursor:default}
+.cfbox{position:sticky;left:12px;max-width:calc(100vw - 300px);display:grid;grid-template-columns:minmax(300px,420px) minmax(260px,1fr);gap:16px;align-items:start}
+@media (max-width:1000px){.cfbox{max-width:calc(100vw - 60px);grid-template-columns:1fr}}
+.wbolha{background:var(--card);border:1px solid var(--line);font-size:13px;line-height:1.45;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.wbolha .wt{padding:12px 14px;white-space:pre-wrap;word-break:break-word}
+.wbolha .wt .falta{color:var(--lost);font-weight:600}
+.wbolha .wb{display:block;width:100%;border:0;border-top:1px solid var(--line);padding:9px;color:var(--accent);background:none;font-size:13px;cursor:not-allowed}
+.cfpend{margin:0 0 10px;padding:0;list-style:none;font-size:13px;display:grid;gap:4px}
+.cfpend li::before{content:"✕ ";color:var(--lost);font-weight:700}
+.cfpend li.ok::before{content:"✓ ";color:var(--ok)}
+.cfdados{font-size:12.5px;color:var(--mut);display:grid;gap:3px;margin:0 0 10px}
+.cfdados b{color:var(--fg);font-weight:600}
+.selo{display:inline-block;font-size:11.5px;padding:1px 7px;border:1px solid var(--line);background:var(--card);white-space:nowrap}
+.selo.pend{border-color:var(--open);color:var(--fg)}
+.selo.okk{border-color:var(--ok)}
 .igrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px;margin:12px 0 0}
 .icard{background:var(--card);border:1px solid var(--line);padding:14px 16px;min-width:0}
 .icard h3{margin:0 0 2px;font-size:14px}
@@ -225,6 +255,9 @@ button.vis:hover{background:hsl(var(--h) 60% 45% / .25)}
   <a href="#grupos" class="sub" data-v="grupos">Grupos com várias unidades</a>
   <a href="#contratos" data-v="contratos">Contratos e faturamento</a>
   <a href="#agenda" data-v="agenda">Agenda de visitas e gastos</a>
+  <a href="#confirmacao" class="sub" data-v="confirmacao">Confirmação dos atendimentos</a>
+  <a href="#padroes" data-v="padroes">Controle dos Padrões</a>
+  <a href="#organizador" data-v="organizador">Organizador de Contato</a>
   <a href="#indicadores" data-v="indicadores">Indicadores</a>
 </nav>
 <div class="wrap">
@@ -341,6 +374,42 @@ button.vis:hover{background:hsl(var(--h) 60% 45% / .25)}
   <datalist id="dlOS"></datalist><datalist id="dlTec"></datalist><datalist id="dlLocal"></datalist>
 </div>
 </div>
+<div id="vConf" hidden>
+<div class="wrap" style="padding:0">
+  <section>
+    <p class="sub" style="max-width:860px">Prévia das mensagens de confirmação, montada a partir da agenda de visitas e da aba Agenda da planilha de padrões (equipamentos por visita). <b>Nenhuma mensagem é enviada daqui.</b> O envio será feito pelo Organizador de Contato, depois dos testes e da sua aprovação.</p>
+    <div id="cfAviso" class="aviso" style="margin:10px 0"></div>
+    <div class="tools" style="margin:0 0 12px;align-items:flex-end">
+      <label class="fl">Período<select id="cfPer"><option value="15">Próximos 15 dias</option><option value="7">Próximos 7 dias</option><option value="30">Próximos 30 dias</option><option value="mes">Este mês</option><option value="ant">Mês anterior</option><option value="todos">Todas as visitas</option></select></label>
+      <label class="fl">Técnico<select id="cfTec"></select></label>
+      <label class="fl" style="flex:1 1 220px;max-width:340px">Cliente<input type="search" id="cfCli" placeholder="Parte do nome ou nº da OS" style="max-width:none"></label>
+      <label class="fl">Situação<select id="cfSit"><option value="">Todas</option><option value="pronta">Prontas para envio</option><option value="pend">Com pendência</option><option value="semeq">Sem relação de equipamentos</option><option value="semlig">Sem visita no painel</option></select></label>
+    </div>
+    <div class="kpis" id="cfKpis"></div>
+    <div class="tw" style="margin-top:12px"><table id="tconf"></table></div>
+    <p class="inota" id="cfNota"></p>
+  </section>
+</div>
+</div>
+<div id="vPad" hidden>
+<div class="wrap" style="padding:0">
+  <section>
+    <div id="pdAviso" class="aviso" style="margin:0 0 10px"></div>
+    <div class="tools" style="margin:0 0 10px;align-items:flex-end">
+      <label class="fl" style="flex:1 1 260px;max-width:380px">Buscar<input type="search" id="pdBusca" placeholder="Padrão, marca, patrimônio, local ou técnico" style="max-width:none"></label>
+      <span class="muted" id="pdConta" style="font-size:12.5px;padding-bottom:6px"></span>
+    </div>
+    <div class="pleg" id="pdLeg" role="group" aria-label="Legenda e filtro por situação"></div>
+    <div class="pgrid" id="pdGrid"></div>
+    <p class="inota" id="pdNota"></p>
+  </section>
+</div>
+</div>
+<div id="vOrg" hidden>
+<div class="wrap" style="padding:0">
+  <section id="orgCorpo"></section>
+</div>
+</div>
 <div id="vInd" hidden>
 <div class="wrap" style="padding:0">
   <section>
@@ -393,6 +462,17 @@ const CFG = {
   MIN_GRUPO: 1000,           // só casa com outra unidade do grupo a partir de R$ 1.000
   // Clientes com contrato: início do CNPJ (raiz de 8 dígitos ou CNPJ completo) -> nome do contrato.
   // Quem tem linha com status "Contrato" na aba Aprovados entra sozinho, sem precisar estar aqui.
+  // Controle dos Padrões: como o texto da coluna STATUS (H) vira cor na legenda.
+  // Vazio = Disponível; começa com "EM USO" = Em uso; os nomes abaixo = Terceiros ou Contratos; o resto = Outros (conferir).
+  PADROES_TERCEIROS: ['LRM', 'CALIBRACOM', 'NÉOS', 'ARKMEDS', 'AME AUDIOLOGIA'],
+  PADROES_CONTRATOS: ['ENGENHARIA CLÍNICA', 'SANTA MARCELINA', 'MENINOS DA AT', 'MENINOS AT', 'AT', 'LISTA DA EC', 'CQ', 'F1', 'QUALIDADE',
+    'PATRIMONIADO PARA CONTROLE APENAS', 'SOLICITAR CAL'],
+  // padrões com estes STATUS não aparecem no Controle dos Padrões
+  PADROES_OCULTOS: ['DESCARTE'],
+  // Confirmação dos atendimentos: acima deste número de tipos de equipamento a mensagem não sai (relação extensa)
+  CONF_MAX_TIPOS: 12,
+  // Endereço do Organizador de Contato (sistema oficial). Vazio = o menu mostra como configurar.
+  URL_ORGANIZADOR: '',
   CONTRATOS_CNPJ: {
     '46020301': 'CAMPINAS HOSPITAL CELSO PIERRO',
     '60992427002270': 'HOSPITAL REGIONAL DE ITAPETININGA - HRI',
@@ -409,7 +489,7 @@ const CFG = {
     '53221255005290': 'AME ATIBAIA'
   }
 };
-const VERSAO_SCRIPT_ESPERADA = 7;   // a página foi feita para o Code.gs dessa versão
+const VERSAO_SCRIPT_ESPERADA = 8;   // a página foi feita para o Code.gs dessa versão
 
 /* =====================================================================
    CÁLCULO – recebe o que a planilha devolveu e monta toda a análise.
@@ -1015,6 +1095,212 @@ function certEquipamentos(cert, visita) {
 }
 
 /* =====================================================================
+   CONTROLE DOS PADRÕES e CONFIRMAÇÃO DOS ATENDIMENTOS
+   Fonte: planilha "Controle de Padrões - Vitória" (só leitura)
+     Base_de_Dados: Padrão (A), Modelo (B), Marca (C), Patrimônio (D), ..., STATUS (H), TÉCNICO (I), DEVOLUÇÃO PREVISTA (J)
+     Agenda: Data, Técnico, Cliente, Local / Setor, Equipamento (como veio no arquivo), Qtd, Serviço, Equipamento normalizado, ...
+   ===================================================================== */
+const PAD_CATS = [
+  { k: 'uso', nome: 'Em uso' },
+  { k: 'disp', nome: 'Disponível' },
+  { k: 'terc', nome: 'Terceiros' },
+  { k: 'contr', nome: 'Contratos' },
+  { k: 'outro', nome: 'Outros (conferir)' }
+];
+const padNorm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+const padCol = (cab, t) => cab.findIndex(h => padNorm(h) === padNorm(t)) + 1;   // +1: a linha começa com o nº da linha
+
+/* Em qual grupo da legenda o padrão entra, pelas colunas STATUS (H) e TÉCNICO (I) */
+function padCategoria(status, tecnico, CFG) {
+  const s = padNorm(status), lista = (a, b) => (b || []).some(x => (' ' + a + ' ').includes(' ' + padNorm(x) + ' '));
+  if (s.startsWith('EM USO')) return 'uso';
+  if (!s) return tecnico ? 'uso' : 'disp';
+  if (lista(s, CFG.PADROES_TERCEIROS)) return 'terc';
+  if (lista(s, CFG.PADROES_CONTRATOS)) return 'contr';
+  return 'outro';
+}
+
+function analisarPadroes(J, hoje, CFG) {
+  const b = J.base, cab = b.cab;
+  const c = { pad: padCol(cab, 'Padrão'), mod: padCol(cab, 'Modelo'), marca: padCol(cab, 'Marca'), pat: padCol(cab, 'Patrimônio'),
+    venc: padCol(cab, 'Vencimento da Calibração'), st: padCol(cab, 'STATUS'), tec: padCol(cab, 'TÉCNICO'), dev: padCol(cab, 'DEVOLUÇÃO PREVISTA'), cert: padCol(cab, 'Certificado') };
+  const v = (r, k) => c[k] ? String(r[c[k]] || '').trim() : '';
+  const itens = b.linhas.map(r => {
+    const status = v(r, 'st'), tecnico = v(r, 'tec'), cat = padCategoria(status, tecnico, CFG);
+    let local = '', detalhe = '';
+    if (cat === 'uso' && status) {
+      const partes = status.replace(/^EM USO\s*-?\s*/i, '').split(/\s+-\s+/);
+      local = partes.shift() || ''; detalhe = partes.join(' - ');
+    }
+    const vt = certData(v(r, 'venc'));
+    return { linha: r[0], padrao: v(r, 'pad'), modelo: v(r, 'mod'), marca: v(r, 'marca'), pat: v(r, 'pat'), status, tecnico, devolucao: v(r, 'dev'),
+      certificado: v(r, 'cert'), vencTxt: v(r, 'venc'), venc: vt, vencido: vt != null && vt < hoje, cat, local, detalhe };
+  }).filter(x => x.padrao && !(CFG.PADROES_OCULTOS || []).some(o => padNorm(x.status) === padNorm(o)));
+  itens.sort((a, z) => a.padrao.localeCompare(z.padrao, 'pt-BR') || (parseInt(a.pat, 10) || 1e9) - (parseInt(z.pat, 10) || 1e9) || a.pat.localeCompare(z.pat));
+  const n = {}; PAD_CATS.forEach(k => n[k.k] = 0); itens.forEach(x => n[x.cat]++);
+  return { itens, n, outros: [...new Set(itens.filter(x => x.cat === 'outro').map(x => x.status))].sort() };
+}
+
+/* ---------- Confirmação dos atendimentos ---------- */
+/* Cliente da agenda de padrões ↔ cliente do painel. Além da regra dos certificados, aceita sigla:
+   "UNIMED SJC" ↔ "UNIMED SÃO JOSÉ DOS CAMPOS" (iniciais S J C), desde que a rede (Unimed etc.) seja a mesma. */
+function padClienteBate(nomesPainel, nomePad) {
+  if (certClienteBate(nomesPainel, nomePad)) return true;
+  const SEM = new Set(['DE', 'DA', 'DO', 'DOS', 'DAS', 'E']);
+  const siglas = String(nomePad || '').split(/[^A-Za-zÀ-ú]+/).filter(w => w.length >= 3 && w.length <= 4 && w === w.toUpperCase()).map(certNorm);
+  if (!siglas.length) return false;
+  const marcas = x => CERT_MARCAS.filter(m => (' ' + x + ' ').includes(' ' + m + ' ')).join(',');
+  return nomesPainel.some(n => {
+    const a = certNorm(n), b = certNorm(nomePad);
+    if (marcas(a) !== marcas(b)) return false;
+    const ini = a.split(' ').filter(w => w && !SEM.has(w)).map(w => w[0]).join('');
+    return siglas.some(sg => !CERT_MARCAS.includes(sg) && ini.includes(sg));
+  });
+}
+
+const DIAS_SEMANA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+
+/* Telefone → +55DDDNÚMERO; devolve null quando não dá para ter certeza */
+function padTelefone(txt) {
+  const s = String(txt || '');
+  if (/@/.test(s)) return null;
+  let d = s.replace(/\D/g, '');
+  if (d.length === 10 || d.length === 11) d = '55' + d;
+  if (!/^55\d{10,11}$/.test(d)) return null;
+  const ddd = d.slice(2, 4), num = d.slice(4);
+  if (+ddd < 11) return null;
+  return { e164: '+' + d, celular: num.length === 9 && num[0] === '9', fmt: '+55 ' + ddd + ' ' + num.slice(0, num.length - 4) + '-' + num.slice(-4) };
+}
+
+/* Nome do equipamento para a mensagem: o normalizado sem a lista entre parênteses */
+const padEquipNome = (norm, orig) => {
+  const n = String(norm || '').replace(/\s*\(.*$/, '').trim();
+  return n && !/^(-|NÃO CONSTA|NÃO MAPEADO|TSE)$/i.test(n) ? n : String(orig || '').trim();
+};
+
+/**
+ * J = resposta de ?aba=padroes; P = planilha principal; RA = agenda analisada; hoje em UTC
+ * Junta as linhas da aba Agenda dos padrões em visitas (data + técnico + cliente) e liga cada visita
+ * à agenda de visitas do painel (mesma data, cliente compatível e técnico compatível).
+ */
+function analisarConfirmacoes(J, P, RA, hoje, CFG) {
+  const a = J.agenda; if (!a) return { visitas: [], erro: 'A planilha de padrões não tem a aba Agenda.' };
+  const cab = a.cab, col = t => padCol(cab, t);
+  const c = { data: col('Data'), tec: col('Técnico'), cli: col('Cliente'), local: col('Local / Setor'), eq: col('Equipamento (como veio no arquivo)'),
+    qtd: col('Qtd'), serv: col('Serviço'), norm: col('Equipamento normalizado'), sit: col('Situação') };
+  const v = (r, k) => c[k] ? String(r[c[k]] || '').trim() : '';
+  // contato e endereço já cadastrados para cada OS (sugestões; não substituem o contato autorizado)
+  const contatoOS = new Map(), enderecoOS = new Map();
+  if (P.orc) { const o = P.orc.cab, iOS = o.indexOf('OS') + 1, iC = o.indexOf('Contato') + 1; if (iOS && iC) P.orc.linhas.forEach(r => { const x = String(r[iC] || '').trim(); if (x) contatoOS.set(String(r[iOS]).trim(), x); }); }
+  if (P.apr) { const o = P.apr.cab, iOS = o.indexOf('OS') + 1, iE = o.indexOf('Endereco Completo') + 1; if (iOS && iE) P.apr.linhas.forEach(r => { const x = String(r[iE] || '').trim(); if (x) enderecoOS.set(String(r[iOS]).trim(), x); }); }
+
+  // Uma visita = data inicial + técnico + cliente. Linhas "Continuação de dd/mm" são os dias seguintes da mesma visita
+  // (vêm com quantidade 0) e só acrescentam o dia.
+  const grupos = new Map();
+  for (const r of a.linhas) {
+    const t = certData(v(r, 'data')); if (t == null) continue;
+    const local = v(r, 'local'), m = /^continua[cç][aã]o de (\d{1,2})\/(\d{1,2})/i.exec(local);
+    let t0 = t;
+    if (m) { const d = new Date(t); let y = d.getUTCFullYear(); if (+m[2] > d.getUTCMonth() + 1) y--; t0 = Date.UTC(y, +m[2] - 1, +m[1]); }
+    const k = t0 + '|' + padNorm(v(r, 'tec')) + '|' + padNorm(v(r, 'cli'));
+    if (!grupos.has(k)) grupos.set(k, { t: t0, dias: new Set([t0]), tecnico: v(r, 'tec'), cliente: v(r, 'cli'), notas: new Set(), linhas: [] });
+    const g = grupos.get(k); g.dias.add(t);
+    if (m) continue;
+    g.linhas.push(r); if (local) g.notas.add(local);
+  }
+  const eventos = RA.eventos.filter(e => e.status !== 'Cancelado');
+  const usados = new Set();
+  const visitas = [...grupos.values()].filter(g => g.linhas.length).map(g => {
+    // equipamentos agrupados por tipo
+    const tipos = new Map(); let total = 0; const semQtd = [];
+    for (const r of g.linhas) {
+      const nome = padEquipNome(v(r, 'norm'), v(r, 'eq')), q = parseInt(v(r, 'qtd'), 10);
+      if (!(q > 0)) { semQtd.push(nome); continue; }
+      const x = tipos.get(padNorm(nome)) || { nome, qtd: 0, servicos: new Set() };
+      x.qtd += q; if (v(r, 'serv')) x.servicos.add(v(r, 'serv')); tipos.set(padNorm(nome), x); total += q;
+    }
+    const equip = [...tipos.values()].sort((x, y) => y.qtd - x.qtd || x.nome.localeCompare(y.nome, 'pt-BR'));
+    const dias = [...g.dias].sort((x, y) => x - y);
+    // visitas do painel nos mesmos dias, cliente compatível; técnico compatível quando os dois têm técnico
+    const cand = eventos.filter(e => g.dias.has(e.t) && padClienteBate([e.nome, e.nomeAgenda, e.tipo === 'Contrato' ? (RA.agendaRef(e.nome) || {}).nome : ''].filter(Boolean), g.cliente)
+      && (!e.tecnico || certTecnicoBate(e.tecnico, g.tecnico)));
+    cand.forEach(e => usados.add(e.key));
+    cand.sort((x, y) => (y.fonte === 'ag') - (x.fonte === 'ag') || (!!y.os) - (!!x.os) || (!!y.tecnico) - (!!x.tecnico) || x.t - y.t);
+    return montarConfirmacao({ t: g.t, dias, tecnico: g.tecnico, clienteAgenda: g.cliente, notas: [...g.notas], equip, total, semQtd, ev: cand[0] || null, contatoOS, enderecoOS, CFG });
+  });
+  // dias seguintes de uma visita que só existem no painel (ex.: UNIMED SJC de 07 a 11/12, equipamentos lançados só no dia 07):
+  // mesmo contrato ou OS, dia seguido, técnico igual ou em branco → entram na mesma visita
+  const soltos = eventos.filter(e => e.fonte === 'ag' && !usados.has(e.key)).sort((x, y) => x.t - y.t);
+  for (const e of soltos) {
+    const v = visitas.find(x => x.ev && x.ev.nome === e.nome && (x.ev.os || '') === (e.os || '') && e.t - x.dias[x.dias.length - 1] === 864e5
+      && (!e.tecnico || certTecnicoBate(e.tecnico, x.tecnico)));
+    if (v) { v.dias.push(e.t); usados.add(e.key); v.refazer(); }
+  }
+  // visitas do painel (com ID) que não têm relação de equipamentos na planilha de padrões
+  const desde = Math.min(...visitas.map(x => x.t), hoje);
+  for (const e of eventos.filter(e => e.fonte === 'ag' && !usados.has(e.key) && e.t >= desde).sort((x, y) => x.t - y.t)) {
+    const v = visitas.find(x => !x.clienteAgenda && x.ev && x.ev.nome === e.nome && (x.ev.os || '') === (e.os || '') && e.t - x.dias[x.dias.length - 1] === 864e5
+      && (!e.tecnico || !x.tecnico || certTecnicoBate(e.tecnico, x.tecnico)));
+    if (v) { v.dias.push(e.t); v.refazer(); continue; }
+    visitas.push(montarConfirmacao({ t: e.t, dias: [e.t], tecnico: e.tecnico, clienteAgenda: '', notas: [], equip: [], total: 0, semQtd: [], ev: e, contatoOS, enderecoOS, CFG }));
+  }
+  visitas.sort((x, y) => x.t - y.t || x.cliente.localeCompare(y.cliente, 'pt-BR'));
+  return { visitas, tecnicos: [...new Set(visitas.map(x => x.tecnico).filter(Boolean))].sort() };
+}
+
+function montarConfirmacao(o) {
+  const { ev, CFG } = o;
+  const cliente = ev ? ev.nome : o.clienteAgenda;
+  const os = ev && ev.os ? ev.os : '';
+  const ident = os || (ev && ev.tipo === 'Contrato' ? 'Contrato ' + ev.nome : '');
+  const endereco = (os && o.enderecoOS.get(os)) || (ev && ev.local && !/^\d+$/.test(ev.local) ? ev.local : '');
+  const contatoSug = os ? o.contatoOS.get(os) || '' : '';
+  const tel = padTelefone(contatoSug);
+  const pend = [];
+  if (!o.tecnico) pend.push('Técnico não identificado');
+  if (!o.equip.length) pend.push('Relação de equipamentos não localizada');
+  if (o.semQtd.length) pend.push('Equipamento sem quantidade: ' + o.semQtd.join(', '));
+  if (!endereco) pend.push('Endereço não informado');
+  else if (!/\d/.test(endereco)) pend.push('Endereço incompleto (sem número)');
+  if (!ident) pend.push('Visita sem OS nem contrato no painel');
+  if (!tel) pend.push(contatoSug ? 'Contato cadastrado não é um telefone válido' : 'Telefone não informado');
+  else pend.push('Autorização de comunicação não registrada');
+  if (o.equip.length > (CFG.CONF_MAX_TIPOS || 12)) pend.push('Relação extensa (' + o.equip.length + ' tipos): não cabe na mensagem');
+  const dias = o.dias.slice();
+  const dadosMsg = () => ({ tecnico: o.tecnico, cliente, dias, endereco, contato: tel ? tel.fmt : '', ident: os || ident, equip: o.equip, total: o.total });
+  const msg = textoConfirmacao(dadosMsg());
+  const tam = m => m.length > 1024 ? ['Mensagem com ' + m.length + ' caracteres (limite 1.024)'] : [];
+  const r = { dias, dadosMsg, notas: o.notas, key: (ev ? ev.key : 'pd') + '|' + o.t + '|' + padNorm(o.tecnico) + '|' + padNorm(o.clienteAgenda), t: o.t, tecnico: o.tecnico, cliente, clienteAgenda: o.clienteAgenda,
+    ev, os, ident, endereco, contatoSug, tel, equip: o.equip, total: o.total, pend: pend.concat(tam(msg)), msg, pronta: !pend.length && !tam(msg).length };
+  // depois de acrescentar um dia: refaz o texto e a conta de caracteres
+  r.refazer = () => { r.msg = textoConfirmacao(dadosMsg()); r.pend = pend.concat(tam(r.msg)); r.pronta = !r.pend.length; };
+  return r;
+}
+
+function padDataTexto(dias) {
+  const d = t => new Date(t), dm = t => String(d(t).getUTCDate()).padStart(2, '0') + '/' + String(d(t).getUTCMonth() + 1).padStart(2, '0');
+  const ano = t => d(t).getUTCFullYear(), sem = t => DIAS_SEMANA[d(t).getUTCDay()];
+  if (dias.length === 1) return dm(dias[0]) + '/' + ano(dias[0]) + ' – ' + sem(dias[0]);
+  const seguidos = dias.every((t, i) => !i || t - dias[i - 1] === 864e5), fim = dias[dias.length - 1];
+  if (seguidos) return dm(dias[0]) + ' a ' + dm(fim) + '/' + ano(fim) + ' – ' + sem(dias[0]) + ' a ' + sem(fim);
+  return dias.slice(0, -1).map(dm).join(', ') + ' e ' + dm(fim) + '/' + ano(fim);
+}
+
+function textoConfirmacao(x) {
+  const f = s => s || '[não informado]';
+  return ['📋 *CONFIRMAÇÃO DE ATENDIMENTO*', '', 'Prezado cliente,', '',
+    'Conforme agendamento prévio, encaminhamos as informações referentes à nossa próxima visita técnica.', '',
+    '👷 *Técnico:* ' + f(x.tecnico), '🏢 *Cliente:* ' + f(x.cliente), '📅 *Data:* ' + padDataTexto(x.dias),
+    '📍 *Endereço:* ' + f(x.endereco), '📞 *Contato:* ' + f(x.contato), '🔢 *OS/Proposta:* ' + f(x.ident), '',
+    '🔧 *EQUIPAMENTOS PROGRAMADOS PARA ATENDIMENTO*', '',
+    ...(x.equip.length ? x.equip.map(e => '• ' + String(e.qtd).padStart(2, '0') + ' ' + e.nome) : ['[relação não localizada]']), '',
+    '*Total de equipamentos:* ' + x.total, '',
+    'Solicitamos, por gentileza, a confirmação do atendimento e a disponibilização dos equipamentos relacionados na data programada.', '',
+    'Caso haja necessidade de alteração da programação, utilize a opção de reagendamento abaixo.', '',
+    'Atenciosamente,', '', '*Medsystem – Setor de Calibração*'].join('\n');
+}
+
+/* =====================================================================
    INDICADORES – cálculos (sem desenho). Usados pela seção "Indicadores".
    ===================================================================== */
 const IND_DIA = 86400000;
@@ -1117,7 +1403,10 @@ const guarda = { get(k) { try { return localStorage.getItem('orc.' + k) || ''; }
 const qs = new URLSearchParams(location.search);
 const con = { url: qs.get('api') || guarda.get('url') || CFG.API_URL || '', chave: qs.get('chave') || guarda.get('chave') || '', quem: guarda.get('quem') };
 let R = null, P = null, RC = null, RA = null, HOJE = null, carregando = false;
-let CERT = null;   // aba Controle de Certificados: { estado: 'carregando'|'ok'|'erro', dados, erro }
+let CERT = null;
+let PAD = null;    // planilha de padrões: { estado, dados, erro }
+let FONTE_PRINCIPAL = '';
+const cf = { per: '15', tec: '', cli: '', sit: '', aberta: null }, pd = { busca: '', cat: '' };   // aba Controle de Certificados: { estado: 'carregando'|'ok'|'erro', dados, erro }
 const st = { p: 'Todos', q: '', k: 'v', dir: -1, lim: 50, open: null, edit: null, msg: null,
   gOpen: null, gUnit: null, glim: 30,                       // grupos: grupo aberto, CNPJ aberto dentro dele
   calA: CFG.ANO, calM: null, nf: null,                      // mês do calendário, célula de NF aberta
@@ -1139,9 +1428,10 @@ async function carregar(silencioso) {
     const agora = new Date();
     const hojeUTC = Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate());
     if (CERT && CERT.estado !== 'carregando') CERT = null;
+    if (PAD && PAD.estado !== 'carregando') PAD = null;
     P = j; R = analisar(j, hojeUTC, CFG); RC = analisarContratos(j, hojeUTC, CFG); RA = analisarAgenda(j, RC, hojeUTC, CFG); HOJE = hojeUTC;
     R.Cmap = new Map(R.C.map(c => [c.id, c]));
-    $('#fonte').textContent = 'Fonte: ' + j.planilha + '. Página aberta ' + (j.podeEditar ? 'com permissão de edição.' : 'somente para leitura.');
+    $('#fonte').textContent = FONTE_PRINCIPAL = 'Fonte: ' + j.planilha + '. Página aberta ' + (j.podeEditar ? 'com permissão de edição.' : 'somente para leitura.');
     estado('ok', 'Planilha lida em ' + j.atualizado + ' · relê a cada ' + CFG.ATUALIZAR_A_CADA_MIN + ' min');
     $('#config').hidden = true; rota();
   } catch (e) {
@@ -1304,7 +1594,7 @@ const DOW = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const COR_SIT = { 'Vigente': '--ok', 'Em renovação': '--open', 'Vencido': '--lost', 'Encerrado': '--dup', 'Sem vigência informada': '--vc' };
 const hojeD = () => new Date(HOJE);
 
-const VIEWS = { orcamentos: ['app', 'Painel de orçamentos'], contratos: ['vContratos', 'Contratos e faturamento'], agenda: ['vAgenda', 'Agenda de visitas e gastos'], indicadores: ['vInd', 'Indicadores'] };
+const VIEWS = { orcamentos: ['app', 'Painel de orçamentos'], contratos: ['vContratos', 'Contratos e faturamento'], agenda: ['vAgenda', 'Agenda de visitas e gastos'], confirmacao: ['vConf', 'Confirmação dos atendimentos'], padroes: ['vPad', 'Controle de Padrões'], organizador: ['vOrg', 'Organizador de Contato'], indicadores: ['vInd', 'Indicadores'] };
 function rota(rolarParaTopo) {
   if (!R) return;
   const h = (location.hash || '#orcamentos').slice(1);
@@ -1315,7 +1605,9 @@ function rota(rolarParaTopo) {
   document.querySelectorAll('#menu a').forEach(a => a.setAttribute('aria-current', a.dataset.v === (VIEWS[h] ? h : (h === 'clientes' || h === 'grupos' ? h : 'orcamentos')) ? 'page' : 'false'));
   const ativo = document.querySelector('#menu a[aria-current="page"]'), menu = $('#menu');
   if (ativo && menu.scrollWidth > menu.clientWidth) menu.scrollLeft = ativo.offsetLeft - 12;
-  if (v === 'contratos') pintarContratos(); else if (v === 'agenda') pintarAgenda(); else if (v === 'indicadores') pintarIndicadores(); else pintar();
+  $('#fonte').textContent = v === 'padroes' ? 'Fonte: ' + (PAD && PAD.dados ? PAD.dados.planilha : 'Controle de Padrões - Vitória') + ' (somente leitura).' : FONTE_PRINCIPAL;
+  if (v === 'contratos') pintarContratos(); else if (v === 'agenda') pintarAgenda(); else if (v === 'indicadores') pintarIndicadores();
+  else if (v === 'padroes') pintarPadroes(); else if (v === 'confirmacao') pintarConfirmacao(); else if (v === 'organizador') pintarOrganizador(); else pintar();
   if (h === 'clientes' || h === 'grupos') { if (rolarParaTopo) $(h === 'clientes' ? '#secClientes' : '#secGrupos').scrollIntoView(); }
   else if (rolarParaTopo) window.scrollTo(0, 0);
 }
@@ -1585,6 +1877,111 @@ function agTabela() {
     (evs.length ? evs.map(e => { const ab = st.eq === e.key; return `<tr data-ev="${esc(e.key)}" tabindex="0"${ab ? ' class="aberta"' : ''}><td class="l num" data-c="eq" title="Ver equipamentos da visita"><span class="chev" aria-hidden="true">${ab ? '▾' : '▸'}</span>${DOW[new Date(e.t).getUTCDay()]} ${fmtD(e.t).slice(0, 5)}</td><td class="l" data-c="eq">${e.tipo === 'Contrato' ? 'Contrato' : 'Orçamento'}</td><td class="l" data-c="eq"><span class="dot" style="background:hsl(${corEv(e)} 60% 45%)"></span>${esc(e.nome)}${e.os ? `<br><span class="muted num" style="font-size:11.5px">OS ${esc(e.os)}</span>` : ''}</td><td class="l" data-c="eq">${esc(e.local || '–')}</td><td class="l" data-c="eq">${esc(e.tecnico || '–')}</td><td class="l" data-c="ag" title="Abrir agendamento">${esc(e.status)}</td>${CUSTOS.map(c => `<td class="num" data-c="ag" title="Abrir agendamento">${e.custos[c[0]] != null ? brl2(e.custos[c[0]]) : '<span class="muted">–</span>'}</td>`).join('')}<td class="num" data-c="ag" title="Abrir agendamento"><b>${e.temGastos ? brl2(e.total) : '<span class="muted">sem gastos</span>'}</b></td></tr>` + (ab ? `<tr class="eqrow"><td colspan="${6 + CUSTOS.length + 1}"><div class="eqbox">${equipamentosHtml(e)}</div></td></tr>` : ''); }).join('')
       : `<tr><td colspan="${6 + CUSTOS.length + 1}" class="l muted">${ativo ? 'Nenhuma visita com esses filtros.' : `Nenhuma visita em ${MES[m - 1]}.${podeAg() ? ' Clique num dia do calendário para agendar.' : ''}`}</td></tr>`) +
     `</tbody><tfoot><tr><th class="l" colspan="6">${ativo ? 'Total das visitas filtradas' : 'Total do mês'} (sem canceladas)</th>${CUSTOS.map(c => `<th class="num">${brl2(soma(c[0]))}</th>`).join('')}<th class="num">${brl2(CUSTOS.reduce((s, c) => s + soma(c[0]), 0))}</th></tr></tfoot>`;
+}
+
+/* ---------- planilha de padrões (Controle dos Padrões e Confirmação dos atendimentos) ---------- */
+async function carregarPadroes() {
+  if (PAD) return;
+  PAD = { estado: 'carregando' };
+  try {
+    const r = await fetch(con.url + (con.url.includes('?') ? '&' : '?') + 'chave=' + encodeURIComponent(con.chave) + '&aba=padroes&t=' + Date.now(), { redirect: 'follow' });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.erro || 'Não foi possível ler a planilha de padrões.');
+    if (!j.base) throw new Error('O Apps Script publicado ainda não lê a planilha de padrões. Publique a versão ' + VERSAO_SCRIPT_ESPERADA + ' do script (Implantar › Gerenciar implantações › Nova versão).');
+    PAD = { estado: 'ok', dados: j };
+  } catch (err) {
+    PAD = { estado: 'erro', erro: (err instanceof TypeError) ? 'Não consegui ler a planilha de padrões. Clique em Atualizar agora para tentar de novo.' : err.message };
+  }
+  if (location.hash === '#padroes' || location.hash === '#confirmacao') rota();
+}
+function padEstado(alvo) {
+  if (!PAD || PAD.estado === 'carregando') { if (!PAD) setTimeout(carregarPadroes, 0); alvo.innerHTML = '<p class="eqinfo">Lendo a planilha de padrões…</p>'; return false; }
+  if (PAD.estado === 'erro') { alvo.innerHTML = `<p class="eqinfo" style="color:var(--lost)">${esc(PAD.erro)}</p>`; return false; }
+  return true;
+}
+
+function pintarPadroes() {
+  if (!padEstado($('#pdAviso'))) { $('#pdGrid').innerHTML = ''; $('#pdLeg').innerHTML = ''; $('#pdConta').textContent = ''; $('#pdNota').textContent = ''; return; }
+  $('#pdAviso').innerHTML = '';
+  const A = analisarPadroes(PAD.dados, HOJE, CFG);
+  if ($('#pdBusca').value !== pd.busca) $('#pdBusca').value = pd.busca;
+  $('#pdLeg').innerHTML = PAD_CATS.filter(k => k.k !== 'outro' || A.n.outro).map(k => `<button type="button" data-cat="${k.k}" aria-pressed="${pd.cat === k.k}"><i class="c-${k.k}"></i>${esc(k.nome)} · ${A.n[k.k]}</button>`).join('');
+  const q = padNorm(pd.busca);
+  const lista = A.itens.filter(x => (!pd.cat || x.cat === pd.cat) && (!q || padNorm([x.padrao, x.modelo, x.marca, 'PAT ' + x.pat, x.pat, x.status, x.tecnico].join(' ')).includes(q)));
+  $('#pdConta').textContent = lista.length + ' de ' + A.itens.length + ' padrões';
+  $('#pdGrid').innerHTML = lista.length ? lista.map(x => {
+    const id = (x.marca || x.modelo) + (x.pat ? ' - ' : '');
+    const pat = x.pat ? (/^\d/.test(x.pat) ? 'PAT ' + x.pat : x.pat) : '';
+    const linha3 = x.cat === 'uso' ? [x.local, x.tecnico].filter(Boolean).join(' - ') : x.cat === 'disp' ? '' : [x.status, x.tecnico].filter(Boolean).join(' - ');
+    const det = x.cat === 'uso' ? [x.detalhe, x.devolucao ? 'devolução prevista ' + x.devolucao : ''].filter(Boolean).join(' · ') : '';
+    const dica = [x.padrao, 'Modelo: ' + (x.modelo || '–'), 'Marca: ' + (x.marca || '–'), 'Patrimônio: ' + (x.pat || '–'), 'Vencimento: ' + (x.vencTxt || '–'), x.certificado ? 'Certificado: ' + x.certificado : '', 'STATUS: ' + (x.status || 'disponível'), x.tecnico ? 'Técnico: ' + x.tecnico : '', 'Linha ' + x.linha + ' da Base_de_Dados'].filter(Boolean).join('\n');
+    return `<div class="pcard c-${x.cat}" title="${esc(dica)}"><div class="pn">${esc(x.padrao)}</div><div>${esc(id)}<b>${esc(pat)}</b></div>${linha3 ? `<div class="ps">${esc(linha3)}</div>` : ''}${det ? `<div class="pd">${esc(det)}</div>` : ''}${x.vencido ? '<div class="pv">certificado vencido em ' + esc(x.vencTxt) + '</div>' : ''}</div>`;
+  }).join('') : '<p class="eqinfo">Nenhum padrão com esses filtros.</p>';
+  $('#pdNota').innerHTML = 'Cores pela coluna STATUS (H) da Base_de_Dados: vazio = Disponível; “EM USO …” = Em uso, com o local e o técnico (coluna I); ' + esc(CFG.PADROES_TERCEIROS.join(', ')) + ' = Terceiros; os demais textos de STATUS (' + esc(CFG.PADROES_CONTRATOS.join(', ')) + ') = Contratos. Padrões em ' + esc((CFG.PADROES_OCULTOS || []).join(', ')) + ' não aparecem.'
+    + (A.outros.length ? ' Ainda sem grupo (aparecem em cinza): ' + esc(A.outros.join('; ')) + '.' : '') + ' Passe o mouse num card para ver modelo, vencimento e certificado.';
+}
+$('#pdBusca').addEventListener('input', e => { pd.busca = e.target.value; pintarPadroes(); });
+$('#pdLeg').addEventListener('click', e => { const b = e.target.closest('button[data-cat]'); if (!b) return; pd.cat = pd.cat === b.dataset.cat ? '' : b.dataset.cat; pintarPadroes(); });
+
+function cfPeriodo(x) {
+  const h = HOJE, fim = x.dias[x.dias.length - 1], d = new Date(h), ini = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+  if (cf.per === 'todos') return true;
+  if (cf.per === 'mes') return fim >= ini && x.t < Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
+  if (cf.per === 'ant') return fim >= Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1) && x.t < ini;
+  return fim >= h && x.t <= h + (+cf.per) * 864e5;
+}
+const cfDatas = x => x.dias.length === 1 ? DOW[new Date(x.t).getUTCDay()] + ' ' + fmtD(x.t).slice(0, 5) : fmtD(x.dias[0]).slice(0, 5) + ' a ' + fmtD(x.dias[x.dias.length - 1]).slice(0, 5) + ` <span class="muted" style="font-size:11.5px">(${x.dias.length} dias)</span>`;
+function cfBolha(msg) {
+  const t = esc(msg).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/\[não informado\]|\[relação não localizada\]/g, m => `<span class="falta">${m}</span>`);
+  return `<div class="wbolha"><div class="wt">${t}</div><button type="button" class="wb" disabled title="Prévia: o envio está desligado">✓ Confirmar atendimento</button><button type="button" class="wb" disabled title="Prévia: o envio está desligado">↻ Solicitar reagendamento</button></div>`;
+}
+function pintarConfirmacao() {
+  if (!padEstado($('#cfAviso'))) { $('#cfKpis').innerHTML = ''; $('#tconf').innerHTML = ''; return; }
+  $('#cfAviso').innerHTML = '';
+  const K = analisarConfirmacoes(PAD.dados, P, RA, HOJE, CFG);
+  if (K.erro) { $('#cfAviso').innerHTML = `<p class="eqinfo" style="color:var(--lost)">${esc(K.erro)}</p>`; return; }
+  $('#cfPer').value = cf.per; $('#cfSit').value = cf.sit;
+  $('#cfTec').innerHTML = '<option value="">Todos</option>' + K.tecnicos.map(t => `<option${t === cf.tec ? ' selected' : ''}>${esc(t)}</option>`).join('');
+  if ($('#cfCli').value !== cf.cli) $('#cfCli').value = cf.cli;
+  const q = padNorm(cf.cli);
+  const doPer = K.visitas.filter(cfPeriodo);
+  const lista = doPer.filter(x => (!cf.tec || x.tecnico === cf.tec) && (!q || padNorm([x.cliente, x.clienteAgenda, x.os].join(' ')).includes(q))
+    && (!cf.sit || (cf.sit === 'pronta' ? x.pronta : cf.sit === 'pend' ? !x.pronta : cf.sit === 'semeq' ? !x.equip.length : !x.ev)));
+  const n = f => doPer.filter(f).length;
+  $('#cfKpis').innerHTML = [[doPer.length, 'visitas no período'], [n(x => x.equip.length), 'com relação de equipamentos'], [n(x => x.pronta), 'prontas para envio'], [n(x => !x.pronta), 'com pendência'], [n(x => !x.ev), 'sem visita no painel']]
+    .map(k => `<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+  if (cf.aberta && !lista.some(x => x.key === cf.aberta)) cf.aberta = null;
+  $('#tconf').innerHTML = '<thead><tr><th class="l">Data</th><th class="l">Técnico</th><th class="l">Cliente</th><th class="l">OS / contrato</th><th>Equip.</th><th class="l">Pendências</th><th class="l">Confirmação do cliente</th></tr></thead><tbody>' + (lista.length ? lista.map(x => {
+    const ab = cf.aberta === x.key;
+    return `<tr data-k="${esc(x.key)}" tabindex="0"${ab ? ' class="aberta"' : ''}><td class="l num"><span class="chev">${ab ? '▾' : '▸'}</span>${cfDatas(x)}</td><td class="l">${esc(x.tecnico || '–')}</td><td class="l">${esc(x.cliente || x.clienteAgenda)}${x.clienteAgenda && x.ev && padNorm(x.clienteAgenda) !== padNorm(x.cliente) ? `<br><span class="muted" style="font-size:11.5px">na agenda de padrões: ${esc(x.clienteAgenda)}</span>` : ''}${!x.ev ? '<br><span class="muted" style="font-size:11.5px">sem visita no painel</span>' : ''}</td><td class="l">${esc(x.os ? 'OS ' + x.os : x.ev && x.ev.tipo === 'Contrato' ? 'Contrato' : '–')}</td><td class="num">${x.total || '–'}</td><td class="l">${x.pronta ? '<span class="selo okk">nenhuma</span>' : `<span class="selo pend">${x.pend.length} pendência${x.pend.length > 1 ? 's' : ''}</span>`}</td><td class="l"><span class="selo">${x.pronta ? 'Pronta – envio desligado' : 'Agendado'}</span></td></tr>`
+      + (ab ? `<tr class="cfrow"><td colspan="7"><div class="cfbox">${cfBolha(x.msg)}<div><ul class="cfpend">${x.pend.length ? x.pend.map(p => `<li>${esc(p)}</li>`).join('') : '<li class="ok">Sem pendências</li>'}</ul><div class="cfdados">`
+        + `<span><b>Visita no painel:</b> ${x.ev ? esc(x.ev.nome) + (x.os ? ' · OS ' + esc(x.os) : '') + ' (' + ({ ag: 'Agendamentos e gastos', grade: 'grade dos contratos', apr: 'Aprovados 2026' }[x.ev.fonte]) + ')' : 'não encontrada para este dia, cliente e técnico'}</span>`
+        + `<span><b>Agenda de padrões:</b> ${x.clienteAgenda ? esc(x.clienteAgenda) + ' · ' + x.equip.length + ' tipos, ' + x.total + ' equipamentos' : 'sem linhas para esta visita'}</span>`
+        + (x.notas.length ? `<span><b>Observações da agenda de padrões:</b> ${esc(x.notas.join(' / '))}</span>` : '')
+        + (x.contatoSug ? `<span><b>Contato no orçamento:</b> ${esc(x.contatoSug)}${x.tel ? ' (telefone; falta registrar a autorização)' : ''}</span>` : '')
+        + `<span><b>Mensagem:</b> ${x.msg.length} de 1.024 caracteres</span></div><button type="button" data-copiar="${esc(x.key)}">Copiar texto da mensagem</button> <span class="muted" id="cfCop" style="font-size:12px"></span></div></div></td></tr>` : '');
+  }).join('') : '<tr><td colspan="7" class="l muted">Nenhuma visita com esses filtros.</td></tr>') + '</tbody>';
+  $('#cfNota').textContent = 'Uma visita = mesma data inicial, técnico e cliente na aba Agenda dos padrões; as linhas "Continuação de dd/mm" e os dias seguidos do mesmo contrato ou OS no painel entram na mesma visita. A ligação com o painel usa a data, o cliente e o técnico juntos.';
+  K.ultimo = lista; pintarConfirmacao.ult = lista;
+}
+$('#cfPer').addEventListener('change', e => { cf.per = e.target.value; pintarConfirmacao(); });
+$('#cfTec').addEventListener('change', e => { cf.tec = e.target.value; pintarConfirmacao(); });
+$('#cfSit').addEventListener('change', e => { cf.sit = e.target.value; pintarConfirmacao(); });
+$('#cfCli').addEventListener('input', e => { cf.cli = e.target.value; pintarConfirmacao(); });
+$('#tconf').addEventListener('click', async e => {
+  const cp = e.target.closest('button[data-copiar]');
+  if (cp) { const x = (pintarConfirmacao.ult || []).find(v => v.key === cp.dataset.copiar); if (x) { try { await navigator.clipboard.writeText(x.msg); $('#cfCop').textContent = 'Texto copiado.'; } catch (_) { $('#cfCop').textContent = 'Não consegui copiar; selecione o texto da prévia.'; } } return; }
+  if (e.target.closest('tr.cfrow')) return;
+  const tr = e.target.closest('tr[data-k]'); if (!tr) return;
+  cf.aberta = cf.aberta === tr.dataset.k ? null : tr.dataset.k; pintarConfirmacao();
+});
+$('#tconf').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr[data-k]')) { cf.aberta = cf.aberta === e.target.dataset.k ? null : e.target.dataset.k; pintarConfirmacao(); } });
+
+function pintarOrganizador() {
+  const url = CFG.URL_ORGANIZADOR;
+  $('#orgCorpo').innerHTML = `<h2>Organizador de Contato</h2><p class="sub" style="max-width:820px">É o sistema oficial onde fica a API do WhatsApp. A confirmação dos atendimentos será enviada por ele, numa aba “Conf. atendimentos”, usando o modelo de mensagem da página <a href="#confirmacao">Confirmação dos atendimentos</a>. Essa aba depende da TI.</p>`
+    + (url ? `<p><a href="${esc(url)}" target="_blank" rel="noopener" class="kpi" style="display:inline-flex;text-decoration:none">Abrir o Organizador de Contato →</a></p>`
+      : '<p class="eqinfo">O endereço do Organizador de Contato ainda não foi informado. Quando tiver, ele entra em <code>URL_ORGANIZADOR</code>, no bloco CFG do início do <code>index.html</code>, e este item do menu passa a abrir o sistema.</p>');
 }
 
 /* ---------- gráficos de rosca dos equipamentos ---------- */
