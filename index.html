@@ -489,7 +489,7 @@ const CFG = {
     '53221255005290': 'AME ATIBAIA'
   }
 };
-const VERSAO_SCRIPT_ESPERADA = 8;   // a página foi feita para o Code.gs dessa versão
+const VERSAO_SCRIPT_ESPERADA = 9;   // a página foi feita para o Code.gs dessa versão
 
 /* =====================================================================
    CÁLCULO – recebe o que a planilha devolveu e monta toda a análise.
@@ -1367,6 +1367,37 @@ function indOrcamentos(R, ano) {
   return { porMes, tot, conv: tot.dec ? tot.ap / tot.dec : null, semData, topAprov, semFechar };
 }
 
+/* ---------- NFs dos orçamentos: aba Aprovados 2026, colunas "NF" (B) e "Faturado em" (H) ---------- */
+const IND_MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const indMesNum = t => { const i = IND_MESES.indexOf(indNorm(t).toLowerCase()); return i < 0 ? null : i + 1; };
+const indValor = t => { const x = String(t || '').replace(/[R$\s]/g, ''); if (!x) return 0; const n = Number(x.includes(',') ? x.replace(/\./g, '').replace(',', '.') : x); return isFinite(n) ? n : 0; };
+function aprNotas(P) {
+  const porOS = new Map(), linhas = [];
+  if (!P.apr) return { porOS, linhas };
+  const c = P.apr.cab, ix = t => c.indexOf(t) + 1;
+  const iNF = ix('NF'), iMes = ix('Faturado em'), iOS = ix('OS'), iVal = ix('Valor'), iCli = ix('Cliente');
+  if (!iOS) return { porOS, linhas };
+  for (const r of P.apr.linhas) {
+    const os = String(r[iOS] || '').trim(); if (!os) continue;
+    const x = { linha: r[0], os, nf: iNF ? String(r[iNF] || '').trim() : '', mes: iMes ? String(r[iMes] || '').trim() : '', valor: iVal ? indValor(r[iVal]) : 0, cliente: iCli ? String(r[iCli] || '').trim() : '' };
+    x.mesN = indMesNum(x.mes);
+    linhas.push(x); if (!porOS.has(os)) porOS.set(os, []); porOS.get(os).push(x);
+  }
+  return { porOS, linhas, temCols: !!(iNF && iMes) };
+}
+/* Faturado com orçamentos por mês: linhas com NF e mês de faturamento reconhecido. A aba é de um ano só (CFG.ANO). */
+function indFatOrcamentos(P, ano, CFG) {
+  const N = aprNotas(P), porMes = Array(12).fill(0);
+  const vale = ano === CFG.ANO;
+  let semMes = 0, mesSemNF = 0;
+  for (const x of N.linhas) {
+    if (x.nf && x.mesN) { if (vale) porMes[x.mesN - 1] += x.valor; }
+    else if (x.nf) semMes++;
+    else if (x.mesN) mesSemNF++;
+  }
+  return { porMes, total: porMes.reduce((s, v) => s + v, 0), nfs: N.linhas.filter(x => x.nf && x.mesN).length, semMes, mesSemNF, vale };
+}
+
 /* ---------- Contratos: faturado × previsto, gastos e margem, vencimentos ---------- */
 function indContratos(RC, RA, ano, hoje) {
   const g = RC.grade(ano);
@@ -1404,6 +1435,7 @@ const qs = new URLSearchParams(location.search);
 const con = { url: qs.get('api') || guarda.get('url') || CFG.API_URL || '', chave: qs.get('chave') || guarda.get('chave') || '', quem: guarda.get('quem') };
 let R = null, P = null, RC = null, RA = null, HOJE = null, carregando = false;
 let CERT = null;
+let NOTAS = { porOS: new Map(), linhas: [] };   // NFs da aba Aprovados por OS
 let PAD = null;    // planilha de padrões: { estado, dados, erro }
 let FONTE_PRINCIPAL = '';
 const cf = { per: '15', tec: '', cli: '', sit: '', aberta: null }, pd = { busca: '', cat: '' };   // aba Controle de Certificados: { estado: 'carregando'|'ok'|'erro', dados, erro }
@@ -1429,6 +1461,7 @@ async function carregar(silencioso) {
     const hojeUTC = Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate());
     if (CERT && CERT.estado !== 'carregando') CERT = null;
     if (PAD && PAD.estado !== 'carregando') PAD = null;
+    NOTAS = aprNotas(j);
     P = j; R = analisar(j, hojeUTC, CFG); RC = analisarContratos(j, hojeUTC, CFG); RA = analisarAgenda(j, RC, hojeUTC, CFG); HOJE = hojeUTC;
     R.Cmap = new Map(R.C.map(c => [c.id, c]));
     $('#fonte').textContent = FONTE_PRINCIPAL = 'Fonte: ' + j.planilha + '. Página aberta ' + (j.podeEditar ? 'com permissão de edição.' : 'somente para leitura.');
@@ -1524,21 +1557,37 @@ function redesenhar() { tabela(); grupos(); }
 
 function detalhe(c) {
   const linhas = R.porCk.get(c.id).slice().sort((x, y) => (x.dataCriacao || 0) - (y.dataCriacao || 0)), ed = P.podeEditar;
-  return `<tr class="d"><td colspan="${COLS.length}"><div style="overflow-x:auto"><table><thead><tr><th class="l">OS</th><th class="l">Criação</th><th>Valor orçado</th><th class="l">Status na planilha</th><th class="l">Situação apurada</th><th class="l">Rastreio</th>${ed ? '<th></th>' : ''}</tr></thead><tbody>${linhas.map(q => {
+  return `<tr class="d"><td colspan="${COLS.length}"><div style="overflow-x:auto"><table><thead><tr><th class="l">OS</th><th class="l">Criação</th><th>Valor orçado</th><th class="l">Status na planilha</th><th class="l">Situação apurada</th><th class="l">Rastreio</th><th class="l">Nota fiscal nº</th><th class="l">Mês de faturamento</th>${ed ? '<th></th>' : ''}</tr></thead><tbody>${linhas.map(q => {
     const k = q.linha + '|' + q.os;
-    return `<tr><td class="l num">${esc(q.os)}</td><td class="l num">${fmtD(q.dataCriacao)}</td><td class="num">${brl2(q.valor)}${q.valorFechado != null && Math.abs(q.valorFechado - q.valor) > 0.01 && q.status === 'APROVADO' ? `<br><span class="muted">fechado ${brl2(q.valorFechado)}</span>` : ''}</td><td class="l">${esc(q.status)}${q.dataAprov != null ? ' em ' + fmtD(q.dataAprov) : ''}<br><span class="muted">${esc(q.origem)}${q.diasAberto != null ? ' · ' + q.diasAberto + ' dias em aberto' : ''}</span></td><td class="l"><span class="dot" style="background:var(${COR[q.grupo]})"></span>${esc(q.grupo)}</td><td class="l" style="white-space:normal;min-width:260px">${esc(q.rastreio)}${q.detalhe ? `<br><span class="muted">${esc(q.detalhe)}${q.confianca ? ' · confiança ' + q.confianca.toLowerCase() : ''}</span>` : ''}${q.obs && q.obs !== q.detalhe && !/^[XY]:/i.test(q.obs) ? `<br><span class="muted">Obs.: ${esc(q.obs)}</span>` : ''}</td>${ed ? `<td><button data-edit="${esc(k)}">Editar</button></td>` : ''}</tr>` + (st.edit === k ? formEdicao(q) : '');
+    return `<tr><td class="l num">${esc(q.os)}</td><td class="l num">${fmtD(q.dataCriacao)}</td><td class="num">${brl2(q.valor)}${q.valorFechado != null && Math.abs(q.valorFechado - q.valor) > 0.01 && q.status === 'APROVADO' ? `<br><span class="muted">fechado ${brl2(q.valorFechado)}</span>` : ''}</td><td class="l">${esc(q.status)}${q.dataAprov != null ? ' em ' + fmtD(q.dataAprov) : ''}<br><span class="muted">${esc(q.origem)}${q.diasAberto != null ? ' · ' + q.diasAberto + ' dias em aberto' : ''}</span></td><td class="l"><span class="dot" style="background:var(${COR[q.grupo]})"></span>${esc(q.grupo)}</td><td class="l" style="white-space:normal;min-width:260px">${esc(q.rastreio)}${q.detalhe ? `<br><span class="muted">${esc(q.detalhe)}${q.confianca ? ' · confiança ' + q.confianca.toLowerCase() : ''}</span>` : ''}${q.obs && q.obs !== q.detalhe && !/^[XY]:/i.test(q.obs) ? `<br><span class="muted">Obs.: ${esc(q.obs)}</span>` : ''}</td>${celNotas(q.os)}${ed ? `<td><button data-edit="${esc(k)}">Editar</button></td>` : ''}</tr>` + (st.edit === k ? formEdicao(q) : '');
   }).join('')}</tbody></table></div></td></tr>`;
+}
+
+/* NF e mês de faturamento da OS (aba Aprovados); uma linha por lançamento quando a OS foi faturada em partes */
+function celNotas(os) {
+  const n = NOTAS.porOS.get(String(os)) || [];
+  if (!n.length) return '<td class="l muted">–</td><td class="l muted">–</td>';
+  const dica = x => esc('Linha ' + x.linha + ' da aba Aprovados' + (x.cliente ? ' · ' + x.cliente : '') + (x.valor ? ' · ' + brl2(x.valor) : ''));
+  return `<td class="l num">${n.map(x => `<span title="${dica(x)}">${esc(x.nf || '–')}</span>`).join('<br>')}</td><td class="l">${n.map(x => `<span title="${dica(x)}" ${x.mes && !x.mesN ? 'class="muted"' : ''}>${esc(x.mes || '–')}</span>`).join('<br>')}</td>`;
+}
+const MES_CAP = () => MES.map(m => m.charAt(0).toUpperCase() + m.slice(1));
+function camposNotas(q) {
+  const n = NOTAS.porOS.get(String(q.os)) || [];
+  if (!n.length) return `<p class="wide muted" style="margin:4px 0 0;font-size:12.5px">Faturamento: a OS ${esc(q.os)} ainda não está na aba Aprovados 2026. A NF e o mês de faturamento são lançados lá, na linha da OS.</p>`;
+  return n.map(x => `<label>Nota fiscal nº${n.length > 1 ? ' – linha ' + x.linha : ''}<input name="nf_${x.linha}" inputmode="numeric" value="${esc(x.nf)}" placeholder="ex.: 19330"></label>
+    <label>Mês de faturamento${n.length > 1 ? ' – linha ' + x.linha : ''}<select name="mes_${x.linha}"><option value=""${x.mes ? '' : ' selected'}>(em branco)</option>${MES_CAP().map((m, i) => `<option${x.mesN === i + 1 ? ' selected' : ''}>${m}</option>`).join('')}${x.mes && !x.mesN ? `<option selected value="${esc(x.mes)}">${esc(x.mes)} (como está na planilha)</option>` : ''}</select></label>`).join('');
 }
 
 function formEdicao(q) {
   const m = st.msg;
-  return `<tr class="e"><td colspan="7"><form class="form" data-form="${esc(q.linha + '|' + q.os)}">
+  return `<tr class="e"><td colspan="9"><form class="form" data-form="${esc(q.linha + '|' + q.os)}">
     <label>Valor (R$)<input name="valor" inputmode="decimal" value="${q.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, useGrouping: false })}"></label>
     <label>Status<select name="status">${(P.statusValidos || []).concat((P.statusValidos || []).includes(q.status) ? [] : [q.status]).map(s => `<option${s === q.status ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
     <label>Data de aprovação (dd/mm/aaaa)<input name="dataAprovacao" inputmode="numeric" placeholder="dd/mm/aaaa" value="${fmtD(q.dataAprov)}"></label>
     <label class="wide">Observações de follow-up<textarea name="obs" rows="2">${esc(q.obs)}</textarea></label>
+    ${camposNotas(q)}
     <div class="acts"><button class="pri" type="submit">Gravar na planilha</button><button type="button" data-cancel="1">Cancelar</button>
-    <span class="msg ${m && m.erro ? 'err' : 'ok'}">${m ? esc(m.texto) : 'Linha ' + q.linha + ' da aba de orçamentos. A alteração fica registrada na aba de log.'}</span></div></form></td></tr>`;
+    <span class="msg ${m && m.erro ? 'err' : 'ok'}">${m ? esc(m.texto) : 'Linha ' + q.linha + ' da aba de orçamentos' + ((NOTAS.porOS.get(String(q.os)) || []).length ? '; NF e mês vão para a aba Aprovados' : '') + '. A alteração fica registrada na aba de log.'}</span></div></form></td></tr>`;
 }
 
 async function gravar(form) {
@@ -1551,13 +1600,23 @@ async function gravar(form) {
   if (status !== q.status) campos.status = status;
   if (dt !== fmtD(q.dataAprov)) campos.dataAprovacao = dt;
   if (obs !== q.obs) campos.obs = obs;
-  if (!Object.keys(campos).length) { st.msg = { erro: true, texto: 'Nada foi alterado.' }; return redesenhar(); }
+  // NF e mês de faturamento (aba Aprovados), uma linha por lançamento
+  const notas = [];
+  for (const x of NOTAS.porOS.get(String(os)) || []) {
+    const nf = String(f.get('nf_' + x.linha) || '').trim(), mes = String(f.get('mes_' + x.linha) || '').trim();
+    if (nf !== x.nf && nf && !/^\d{3,9}(\s*[,;]\s*\d{3,9})*$/.test(nf)) { st.msg = { erro: true, texto: 'Número da NF inválido (linha ' + x.linha + '). Use só números; várias NFs separadas por vírgula.' }; return redesenhar(); }
+    if (nf !== x.nf || mes !== x.mes) notas.push({ linha: x.linha, nf, mes, antes: { nf: x.nf, mes: x.mes } });
+  }
+  if (!Object.keys(campos).length && !notas.length) { st.msg = { erro: true, texto: 'Nada foi alterado.' }; return redesenhar(); }
   form.querySelectorAll('button,input,select,textarea').forEach(b => b.disabled = true);
   try {
     // text/plain evita a checagem prévia (CORS) que o Apps Script não responde
-    const r = await fetch(con.url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ chave: con.chave, acao: 'atualizar', linha: Number(linha), os, campos, quem: con.quem }) });
-    const j = await r.json();
-    if (!j.ok) throw new Error(j.erro || 'A planilha recusou a alteração.');
+    const post = async corpo => { const r = await fetch(con.url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ chave: con.chave, quem: con.quem }, corpo)) }); const j = await r.json(); if (!j.ok) throw new Error(j.erro || 'A planilha recusou a alteração.'); return j; };
+    let feitos = 0;
+    try {
+      if (Object.keys(campos).length) { await post({ acao: 'atualizar', linha: Number(linha), os, campos }); feitos++; }
+      for (const n of notas) { await post({ acao: 'apr_nf', os, linha: n.linha, nf: n.nf, mes: n.mes, antes: n.antes }); feitos++; }
+    } catch (e2) { if (feitos) { e2.message = 'Parte foi gravada; o restante não: ' + e2.message + ' Clique em Atualizar agora para ver como ficou.'; } throw e2; }
     st.edit = null; st.msg = null; estado('busy', 'Alteração gravada. Relendo a planilha…'); await carregar();
   } catch (e) { st.msg = { erro: true, texto: (e instanceof TypeError) ? 'Sem resposta da planilha. Confira antes de tentar de novo: a alteração pode ter sido gravada.' : e.message }; redesenhar(); }
 }
@@ -1619,24 +1678,33 @@ const pct1 = v => v == null ? '–' : nf1(v * 100) + '%';
 const brlK = v => Math.abs(v) >= 1000 ? 'R$ ' + (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: v >= 100000 ? 0 : 1 }) + ' mil' : 'R$ ' + Math.round(v).toLocaleString('pt-BR');
 
 /* gráfico de colunas: uma ou mais séries lado a lado, por mês */
-function colunasHtml({ titulo, sub, series, fmt, fmtEixo, rotulos, nota, destaque }) {
+function colunasHtml({ titulo, sub, series, fmt, fmtEixo, rotulos, nota, destaque, totais }) {
   const W = 640, H = 230, ml = 52, mr = 8, mt = 18, mb = 24, n = 12, pw = W - ml - mr, ph = H - mt - mb;
-  const max = Math.max(0, ...series.flatMap(s => s.vals.map(v => v || 0)));
+  // séries com o mesmo "pilha" ficam empilhadas numa coluna; as demais ficam lado a lado
+  const grupos = [...new Set(series.map((s, k) => s.pilha || 's' + k))], gIdx = s => grupos.indexOf(s.pilha || 's' + series.indexOf(s));
+  const soma = (gi, i, ate) => series.filter((s, k) => gIdx(s) === gi && k < ate).reduce((t, s) => t + (s.vals[i] || 0), 0);
+  const max = Math.max(0, ...MES3.flatMap((_, i) => grupos.map((_, gi) => soma(gi, i, series.length))));
   const passo = (() => { if (!max) return 1; const r = max / 4, p = Math.pow(10, Math.floor(Math.log10(r))); return [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k >= r); })();
   const topo = Math.max(passo * Math.ceil(max / passo), passo), y = v => mt + ph - (v / topo) * ph;
-  const cw = pw / n, gap = 2, bw = Math.min(28, (cw * 0.7 - gap * (series.length - 1)) / series.length);
+  const ng = grupos.length, cw = pw / n, gap = 2, bw = Math.min(28, (cw * 0.7 - gap * (ng - 1)) / ng);
   const fe = fmtEixo || fmt;
   let g = '';
   for (let v = 0; v <= topo + 1e-9; v += passo) g += `<line x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${ml - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--mut)">${fe(v)}</text>`;
+  const tot = (t, i) => series.filter(s => s.pilha === t.pilha).reduce((a, s) => a + (s.vals[i] || 0), 0);
   const cols = MES3.map((rot, i) => {
-    const x0 = ml + i * cw, bx = x0 + (cw - (bw * series.length + gap * (series.length - 1))) / 2;
-    const dica = MES[i] + ': ' + series.map(s => (series.length > 1 ? s.nome + ' ' : '') + (s.vals[i] == null ? '–' : fmt(s.vals[i]))).join(' · ');
-    const barras = series.map((s, j) => { const v = s.vals[i]; if (!v) return ''; const h = Math.max(1, ph * v / topo); return `<rect class="b" x="${bx + j * (bw + gap)}" y="${y(v)}" width="${bw}" height="${h}" rx="3" fill="${s.cor}"/>`; }).join('');
+    const x0 = ml + i * cw, bx = x0 + (cw - (bw * ng + gap * (ng - 1))) / 2;
+    const dica = MES[i] + ': ' + series.map(s => (series.length > 1 ? s.nome + ' ' : '') + (s.vals[i] == null ? '–' : fmt(s.vals[i]))).concat((totais || []).map(t => t.nome + ' ' + fmt(tot(t, i)))).join(' · ');
+    const barras = series.map((s, k) => {
+      const v = s.vals[i]; if (!v) return '';
+      const gi = gIdx(s), base = soma(gi, i, k), h = Math.max(1, ph * v / topo);
+      const topoPilha = !series.some((o, kk) => kk > k && gIdx(o) === gi && o.vals[i]);
+      return `<rect class="b" x="${bx + gi * (bw + gap)}" y="${y(base + v)}" width="${bw}" height="${h}" rx="${topoPilha ? 3 : 0}" fill="${s.cor}"/>` + (base ? `<line x1="${bx + gi * (bw + gap)}" x2="${bx + gi * (bw + gap) + bw}" y1="${y(base)}" y2="${y(base)}" stroke="var(--card)" stroke-width="1.5"/>` : '');
+    }).join('');
     const lab = rotulos && series.length === 1 && series[0].vals[i] ? `<text x="${x0 + cw / 2}" y="${y(series[0].vals[i]) - 5}" text-anchor="middle" font-size="10.5" fill="var(--fg)">${rotulos(series[0].vals[i])}</text>` : '';
     return `<g class="col"><title>${esc(dica)}</title><rect class="hit" x="${x0}" y="${mt}" width="${cw}" height="${ph}" fill="transparent"/>${barras}${lab}<text x="${x0 + cw / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="${destaque === i + 1 ? 'var(--fg)' : 'var(--mut)'}" ${destaque === i + 1 ? 'font-weight="700"' : ''}>${rot}</text></g>`;
   }).join('');
   const leg = series.length > 1 ? `<div class="ileg">${series.map(s => `<span><i style="background:${s.cor}"></i>${esc(s.nome)}</span>`).join('')}</div>` : '';
-  const tab = `<details><summary>Ver números</summary><div class="tw"><table><thead><tr><th class="l">Mês</th>${series.map(s => `<th>${esc(s.nome)}</th>`).join('')}</tr></thead><tbody>${MES3.map((r, i) => `<tr><td class="l">${MES[i]}</td>${series.map(s => `<td class="num">${s.vals[i] == null ? '–' : fmt(s.vals[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+  const tab = `<details><summary>Ver números</summary><div class="tw"><table><thead><tr><th class="l">Mês</th>${series.map(s => `<th>${esc(s.nome)}</th>`).join('')}${(totais || []).map(t => `<th>${esc(t.nome)}</th>`).join('')}</tr></thead><tbody>${MES3.map((r, i) => `<tr><td class="l">${MES[i]}</td>${series.map(s => `<td class="num">${s.vals[i] == null ? '–' : fmt(s.vals[i])}</td>`).join('')}${(totais || []).map(t => `<td class="num"><b>${fmt(tot(t, i))}</b></td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
   return `<div class="icard"><h3>${esc(titulo)}</h3>${sub ? `<p class="sub">${sub}</p>` : ''}${leg}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(titulo)}">${g}<line x1="${ml}" x2="${W - mr}" y1="${y(0)}" y2="${y(0)}" stroke="var(--mut)" stroke-width="1"/>${cols}</svg>${nota ? `<p class="inota">${nota}</p>` : ''}${tab}</div>`;
 }
 
@@ -1720,12 +1788,17 @@ function pintarIndCon() {
   $('#indConTit').textContent = 'Contratos em ' + ano;
   const fat = k.tabela.reduce((s, x) => s + x.fat, 0), gas = k.tabela.reduce((s, x) => s + x.gastos, 0), vis = k.tabela.reduce((s, x) => s + x.comGastos, 0);
   const kpis = `<div class="kpis">${[
-    [brl0(fat), 'faturado (NFs) em ' + ano],
+    [brl0(fat), 'faturado com contratos (NFs) em ' + ano],
+    [brl0(indFatOrcamentos(P, ano, CFG).total), 'faturado com orçamentos (NFs em Aprovados)'],
     [brl0(gas), 'gastos com visitas de contrato'],
     [fat ? pct1((fat - gas) / fat) : '–', 'margem (faturado menos gastos)'],
     [vis ? brl0(gas / vis) : '–', 'gasto médio por visita com gastos lançados']
   ].map(x => `<div class="kpi"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`;
-  const fxp = colunasHtml({ titulo: 'Faturado x previsto', sub: 'Previsto = parcelas esperadas no mês; faturado = NFs lançadas para o mês de referência.', series: [{ nome: 'Previsto', cor: 'var(--dup)', vals: k.porMes.map(p => p.prev) }, { nome: 'Faturado', cor: 'var(--s1)', vals: k.porMes.map(p => p.fat) }], fmt: v => brl0(v), fmtEixo: v => brlK(v) });
+  const fo = indFatOrcamentos(P, ano, CFG);
+  const fxp = colunasHtml({ titulo: 'Faturado x previsto', sub: 'Previsto = parcelas dos contratos esperadas no mês. Faturado = NFs dos contratos (aba Emissão de NFs, pelo mês de referência) + NFs dos orçamentos (aba Aprovados, colunas NF e Faturado em).',
+    series: [{ nome: 'Previsto (contratos)', cor: 'var(--dup)', vals: k.porMes.map(p => p.prev) }, { nome: 'Faturado – contratos', cor: 'var(--s1)', pilha: 'f', vals: k.porMes.map(p => p.fat) }, { nome: 'Faturado – orçamentos', cor: 'var(--s3)', pilha: 'f', vals: fo.porMes }],
+    totais: [{ nome: 'Faturado total', pilha: 'f' }], fmt: v => brl0(v), fmtEixo: v => brlK(v),
+    nota: fo.vale ? `${fo.nfs} NFs de orçamentos somadas pelo valor da OS na aba Aprovados.${fo.semMes ? ' ' + fo.semMes + ' linha' + (fo.semMes > 1 ? 's têm' : ' tem') + ' NF sem um mês reconhecido em "Faturado em" e ' + (fo.semMes > 1 ? 'ficaram' : 'ficou') + ' de fora.' : ''}${fo.mesSemNF ? ' ' + fo.mesSemNF + ' com mês e sem NF também não entram.' : ''}` : 'A aba Aprovados é de ' + CFG.ANO + '; as NFs de orçamentos só entram nesse ano.' });
   const venc = `<div class="icard"><h3>Contratos a vencer</h3><p class="sub">Término nos próximos 90 dias (sem renovação automática).</p>${k.aVencer.length ? `<div class="tw"><table><thead><tr><th class="l">Contrato</th><th class="l">Término</th><th>Faltam</th><th class="l">Situação</th><th>Valor</th></tr></thead><tbody>${
     k.aVencer.map(x => `<tr><td class="l">${esc(x.nome)}</td><td class="l num">${fmtD(x.fim)}</td><td class="num"><b style="color:${x.dias <= 30 ? 'var(--lost)' : 'var(--fg)'}">${x.dias} dia${x.dias === 1 ? '' : 's'}</b></td><td class="l">${esc(x.situacao)}</td><td class="num">${x.valor != null ? brl0(x.valor) : '–'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="eqinfo">Nenhum contrato termina nos próximos 90 dias.</p>'}${
     k.vencidos.length ? `<p class="inota">Já vencidos sem renovação registrada: ${k.vencidos.map(x => esc(x.nome) + ' (' + fmtD(x.fim) + ')').join('; ')}.</p>` : ''}<p class="inota">Término só com mês (ex.: 12/2026) conta até o último dia do mês.</p></div>`;
